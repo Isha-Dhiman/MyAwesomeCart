@@ -1,0 +1,104 @@
+{% extends 'shop/basic.html' %}
+
+{% block title %} Checkout {% endblock %}
+{% block body %}
+
+<div class="container">
+    <div class="col my-2">
+    <h2>Step 1 - My Awesome cart Express Checkout - Review your Cart Item</h2>
+        <div>
+            <ol class="list-group list-group-numbered" id="items">
+            </ol>
+            <div class="alert alert-secondary">
+                <strong>Total Price:</strong> ₹<span id="totalPrice"></span>
+            </div>
+<!--            <nav aria-label="breadcrumb">-->
+<!--             <ol class="breadcrumb">-->
+<!--                 <li class="breadcrumb-item active" aria-current="page"><span id="totalPrice"></span></li>-->
+<!--             </ol>-->
+<!--            </nav>-->
+            <span id="totalPrice"></span>
+        </div>
+    </div>
+    <div class="col my-2">
+        <h2>Step 2 - Enter your address and other details:</h2>
+        <form method="post" action="/shop/checkout/" class="row g-3">{% csrf_token%}
+        <input type="hidden" name="itemsjson" id="itemsjson" name="itemsjson">
+            <div class="col-md-6">
+    <label for="inputname" class="form-label">Name</label>
+    <input type="text" class="form-control" id="name" placeholder="name" name="name">
+  </div>
+  <div class="col-md-6">
+    <label for="inputEmail4" class="form-label">Email</label>
+    <input type="email" class="form-control" id="email" placeholder="email" name="email">
+  </div>
+
+  <div class="col-12">
+    <label for="inputAddress" class="form-label">Address</label>
+    <input type="text" class="form-control" id="address1" placeholder="1234 Main St" name="address1">
+  </div>
+  <div class="col-12">
+    <label for="inputAddress2" class="form-label">Address 2</label>
+    <input type="text" class="form-control" id="address2" placeholder="Address line 2" name="address2">
+  </div>
+  <div class="col-md-6">
+    <label for="inputCity" class="form-label">City</label>
+    <input type="text" class="form-control" id="city" name="city">
+  </div>
+  <div class="col-md-4">
+    <label for="inputState" class="form-label">State</label>
+    <input type="text" class="form-control" id="state" placeholder="Enter state" name="state">
+  </div>
+  <div class="col-md-2">
+    <label for="inputZip" class="form-label">Zip</label>
+    <input type="text" class="form-control" id="zip_code" name="zip_code">
+  </div>
+  <div class="col-12">
+   <label for="inputphone" class="form-label">Phone Number</label>
+    <input type="tel" class="form-control" id="phone" name="phone">
+  </div>
+  <div class="col-12">
+    <button type="submit" class="btn btn-primary">Place Order</button>
+  </div>
+</form>
+    </div>
+</div>
+
+
+{% endblock %}
+{% block js %}
+<script>
+   if(localStorage.getItem('cart') == null) {
+         var cart = {};
+     }
+     else {
+       cart = JSON.parse(localStorage.getItem('cart'));
+   }
+     console.log(cart);
+     var sum = 0;
+     var totalPrice = 0;
+     for(item in cart){
+         let name = cart[item][1];
+         let qty = cart[item][0];
+         let itemPrice = cart[item][2];
+          sum = sum + qty;
+          totalPrice = totalPrice + qty * itemPrice
+         let mystr = `<li class="list-group-item d-flex justify-content-between align-items-start">
+                    <div class="ms-2 me-auto">
+                        <div class="fw-bold">${name}</div>
+                    </div>
+                    <span class="badge text-bg-primary rounded-pill">${qty}</span>
+                </li>`
+         $('#items').append(mystr);
+     }
+document.getElementById('cart').innerHTML = sum;
+document.getElementById('totalPrice').innerHTML = totalPrice;
+$('#itemsjson').val(JSON.stringify(cart));
+{% if thank %}
+   alert('Thanks for ordering. Your order id is {{id}}. Use it to track your order using tracker');
+      localStorage.clear();
+      document.location = "/shop";
+ {% endif %}
+</script>
+
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends 'shop/basic.html' %}
+
+{% block title %}
+Contact Us - My Awesome Cart
+{% endblock %}
+
+
+{% block css %}
+
+.contact-box{
+    width:50%;
+    margin:40px auto;
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0px:0px 15px #bbb;
+}
+
+
+h1{
+    text-align:center;
+    color:#2874f0;
+}
+
+
+input, textarea{
+
+    width:100%;
+    padding:12px;
+    margin-top:8px;
+    margin-bottom:20px;
+    border:1px solid #ccc;
+    border-radius:6px;
+
+}
+
+
+.contact-box button{
+    width:100%;
+    background:#2874f0;
+    color:white;
+    border:none;
+    padding:12px;
+    border-radius:6px;
+}
+
+
+.success{
+
+    color:green;
+    text-align:center;
+    font-weight:bold;
+
+}
+
+{% endblock %}
+
+
+
+{% block body %}
+
+
+<div class="contact-box">
+
+
+<h1>Contact Us</h1>
+
+
+{% for message in messages %}
+
+<p class="success">
+{{message}}
+</p>
+
+{% endfor %}
+
+
+
+<form action="/shop/contact/" method="POST">
+
+{% csrf_token %}
+
+
+<label>Name</label>
+<input type="text"
+name="name"
+placeholder="Enter your name"
+required>
+
+
+
+<label>Email</label>
+<input type="email"
+name="email"
+placeholder="Enter your email"
+required>
+
+
+
+<label>Phone Number</label>
+<input type="text"
+name="phone"
+placeholder="Enter your phone"
+required>
+
+
+
+<label>How May We Help You?</label>
+
+<textarea
+name="message"
+rows="5"
+placeholder="Write your message"
+required></textarea>
+
+
+
+<button type="submit">
+Submit
+</button>
+
+
+</form>
+
+
+</div>
+
+
+{% endblock %}

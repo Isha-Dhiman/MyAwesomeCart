@@ -1,0 +1,103 @@
+{% extends 'shop/basic.html' %}
+
+{% block title %} My Awesome Cart Tracker {% endblock %}
+{% block body %}
+
+<div class="container">
+    <div class="col my-4">
+    <h3>Enter your order Id and Email to Track your order</h3>
+        <form method="post" action="#" id="trackerForm" >{% csrf_token%}
+            <div class="col-md-6">
+                <label for="inputname" class="form-label">Order Id</label>
+                <input type="text" class="form-control" id="orderId" placeholder="orderId" name="orderId">
+            </div>
+            <div class="col-md-6">
+                <label for="inputEmail4" class="form-label">Email</label>
+                <input type="email" class="form-control" id="email" placeholder="email" name="email">
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">Track Order</button>
+            </div>
+            <div class="col my-4">
+                <h3>Your Order Status</h3>
+                <div>
+                    <ul class="list-group list-group-numbered" id="items">
+                        Enter your order Id and Email and click Track order to find th details of yor order!
+                    </ul>
+                </div>
+            </div>
+            <div class="col my-4">
+                <h3>Your Order Details</h3>
+                <div>
+                    <ul class="list-group list-group-numbered" id="citems">
+                        Enter your order Id and Email and click Track order to find th details of yor order!
+                    </ul>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+{% endblock %}
+{% block js %}
+<script>
+$('#trackerForm').submit(function(event){
+
+    event.preventDefault();
+
+    $('#items').empty();
+
+    var formData = {
+        'orderId': $('input[name=orderId]').val(),
+        'email': $('input[name=email]').val(),
+        'csrfmiddlewaretoken': $('input[name=csrfmiddlewaretoken]').val()
+    };
+
+    $.ajax({
+        type: 'POST',
+        url: '/shop/tracker/',
+        data: formData,
+        encode: true
+    })
+    .done(function(data){
+        console.log(data);
+        data = JSON.parse(data);
+        updates = data[0];
+        console.log(updates);
+        console.log(updates.length);
+        if (updates.length > 0) {
+            for (var i = 0; i < updates.length; i++) {
+                let text = updates[i]['text'];
+                let time = updates[i]['time'];
+                let mystr = `<li class="list-group-item d-flex justify-content-between align-items-start">
+                                <div class="ms-2 me-auto">
+                                    <div class="fw-bold">${text}</div>
+                                </div>
+                                <span class="badge text-bg-primary rounded-pill">${time}</span>
+                             </li>`;
+
+                $('#items').append(mystr);
+            }
+        } else{
+    $('#items').html('<li class="list-group-item">Sorry, no order found.</li>');
+}
+        //fill in the order details
+        cart = JSON.parse(data[1]);
+        console.log(cart)
+          for(item in cart){
+         let name = cart[item][1];
+         let qty = cart[item][0];
+         let mystr = `<li class="list-group-item d-flex justify-content-between align-items-start">
+                    <div class="ms-2 me-auto">
+                        <div class="fw-bold">${name}</div>
+                    </div>
+                    <span class="badge text-bg-primary rounded-pill">${qty}</span>
+                </li>`
+         $('#citems').append(mystr);
+     }
+    });
+
+});
+</script>
+{% endblock %}
